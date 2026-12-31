@@ -19,6 +19,23 @@ async def test_should_call_api(app: App):
 
 
 @pytest.mark.asyncio
+async def test_api_data_mismatch_shows_nested_diff(app: App):
+    async with app.test_api() as ctx:
+        bot = ctx.create_bot()
+        ctx.should_call_api("test", {"tags": {"a", "b"}, "body": {"text": "expected"}})
+        with pytest.raises(pytest.fail.Exception) as exc:
+            await bot.call_api("test", tags={"b", "a"}, body={"text": "actual"})
+
+        message = str(exc.value)
+        assert "api call test" in message
+        assert "--- expected" in message
+        assert "+++ actual" in message
+        lines = message.splitlines()
+        assert any(line.startswith("-") and "'expected'" in line for line in lines)
+        assert any(line.startswith("+") and "'actual'" in line for line in lines)
+
+
+@pytest.mark.asyncio
 async def test_should_call_send(app: App):
     from nonebot.adapters import Event, Message
 
