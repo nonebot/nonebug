@@ -288,10 +288,10 @@ class ProcessMixin(BaseApp):
     def test_matcher(
         self,
         m: Union[
-            None,
             type["Matcher"],
             list[type["Matcher"]],
             dict[int, list[type["Matcher"]]],
+            None,
         ] = None,
         /,
     ) -> MatcherContext:
