@@ -1,4 +1,6 @@
 import contextlib
+from difflib import unified_diff
+from pprint import pformat
 from queue import Queue
 from typing import TYPE_CHECKING, Any, Optional, TypeVar, Union, overload
 
@@ -157,6 +159,20 @@ class ApiContext(Context):
         if model.name != api:
             pytest.fail(f"Application got api call {api} but expected {model.name}")
         if model.data != data:
+            diff = "\n".join(
+                unified_diff(
+                    pformat(model.data, width=40).splitlines(),
+                    pformat(data, width=40).splitlines(),
+                    fromfile="expected",
+                    tofile="actual",
+                    lineterm="",
+                )
+            )
+            if diff:
+                pytest.fail(
+                    f"Application got api call {api} with unexpected data:\n{diff}"
+                )
+            # Unequal objects may have identical string representations.
             pytest.fail(
                 f"Application got api call {api} with "
                 f"data {data} but expected {model.data}"
